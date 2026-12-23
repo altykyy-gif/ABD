@@ -334,55 +334,6 @@
       line-height: 1.45;
     }
 
-    /* Method Radio Cards */
-    .method-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .method-card {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 14px;
-      border-radius: 14px;
-      border: 2px solid var(--border);
-      background: var(--surface-alt);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .method-card.selected {
-      border-color: var(--navy);
-      background: var(--navy-soft);
-      box-shadow: 0 3px 10px rgba(10, 46, 82, 0.1);
-    }
-
-    .method-radio {
-      width: 24px;
-      height: 24px;
-      min-width: 24px;
-      margin-top: 2px;
-      accent-color: var(--navy);
-      cursor: pointer;
-    }
-
-    .method-title {
-      font-size: 1.02rem;
-      font-weight: 900;
-      color: var(--text);
-      display: block;
-    }
-
-    .method-desc {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      display: block;
-      margin-top: 2px;
-    }
-
     /* Giant Primary CTA */
     .calc-cta-btn {
       width: 100%;
@@ -783,32 +734,16 @@
       <section class="step-card">
         <div class="step-header">
           <span class="step-badge">الخطوة 3</span>
-          <h2 class="step-title">المرتب الأساسي القديم (قبل الجدول الموحد)</h2>
+          <h2 class="step-title">مرتبك القديم حسب جدول 2011</h2>
         </div>
 
         <div class="input-wrap">
           <input type="number" inputmode="decimal" id="oldSalaryInput" class="big-input" value="450" min="1" step="1">
           <span class="input-suffix">د.ل</span>
         </div>
-        <p class="helper-text">للدرجة الأولى: 450 د.ل — يمكنك تعديله حسب إفادة الضمان الاجتماعي الخاصة بك.</p>
+        <p class="helper-text">يُملأ تلقائياً من جدول 2011 حسب درجتك وعلاوتك.</p>
 
-        <div class="method-group">
-          <label class="method-card selected" id="methodCardA">
-            <input type="radio" name="calcMode" value="diff" class="method-radio" checked>
-            <span>
-              <span class="method-title">طريقة فرق الجدول (لأصحاب الحد الأدنى 900)</span>
-              <span class="method-desc">تضيف فرق المرتب بين الجدول الجديد والقديم على معاشك الحالي</span>
-            </span>
-          </label>
-          <label class="method-card" id="methodCardB">
-            <input type="radio" name="calcMode" value="percent" class="method-radio">
-            <span>
-              <span class="method-title">الزيادة بنسبة مئوية على المعاش الحالي</span>
-              <span class="method-desc">تضرب نسبة زيادة الدرجة مباشرة في معاشك الحالي</span>
-            </span>
-          </label>
-        </div>
-      </section>
+        </section>
 
       <!-- GIANT CALCULATE BUTTON -->
       <button type="button" class="calc-cta-btn" id="btnCalcScroll">
@@ -853,7 +788,7 @@
             <span class="b-val" id="bkOld">450 د.ل</span>
           </div>
           <div class="breakdown-row">
-            <span class="b-key">فرق الجدول (الزيادة)</span>
+            <span class="b-key">فرق المرتبين (الحد الأقصى للزيادة)</span>
             <span class="b-val" id="bkDiff">300 د.ل</span>
           </div>
           <div class="breakdown-row">
@@ -915,6 +850,15 @@
         { grade: 15, name: 'الخامسة عشرة',    start: 3500, inc: 60, end: 4100 }
       ];
 
+      // جدول 2011 (قرار رقم 27): [بداية المربوط، العلاوة السنوية] من الدرجة 1 إلى 15
+      const OLD_SCALE = [[450,5],[475,5],[500,6],[530,6],[560,8],[600,8],[640,9],[685,9],[730,12],[790,12],[862,12],[934,12],[1006,15],[1096,15],[1186,15]];
+
+      function setOldSalary() {
+        const [start, inc] = OLD_SCALE[state.grade - 1];
+        state.oldSalary = start + inc * state.increment;
+        document.getElementById('oldSalaryInput').value = state.oldSalary;
+      }
+
       const FONT_LEVELS = [
         { scale: 1,    label: 'خط عادي' },
         { scale: 1.14, label: 'خط كبير' },
@@ -931,7 +875,6 @@
         increment: 0,
         currentPension: 900,
         oldSalary: 450,
-        calcMode: 'diff', // 'diff' | 'percent'
         darkMode: false,
         fontLevel: 0
       };
@@ -984,7 +927,6 @@
             if (parsed.increment >= 0 && parsed.increment <= 10) state.increment = parsed.increment;
             if (typeof parsed.currentPension === 'number' && parsed.currentPension >= 0) state.currentPension = parsed.currentPension;
             if (typeof parsed.oldSalary === 'number' && parsed.oldSalary >= 0) state.oldSalary = parsed.oldSalary;
-            if (parsed.calcMode === 'diff' || parsed.calcMode === 'percent') state.calcMode = parsed.calcMode;
             if (typeof parsed.darkMode === 'boolean') state.darkMode = parsed.darkMode;
             if (parsed.fontLevel >= 0 && parsed.fontLevel <= 2) state.fontLevel = parsed.fontLevel;
           }
@@ -1021,8 +963,6 @@
         currentPensionInput: document.getElementById('currentPensionInput'),
         pensionPresets: document.getElementById('pensionPresets'),
         oldSalaryInput: document.getElementById('oldSalaryInput'),
-        methodCardA: document.getElementById('methodCardA'),
-        methodCardB: document.getElementById('methodCardB'),
         btnCalcScroll: document.getElementById('btnCalcScroll'),
         resultCard: document.getElementById('resultCard'),
         resNewPension: document.getElementById('resNewPension'),
@@ -1063,12 +1003,8 @@
         const percentIncrease = oldSalary > 0 ? ((unifiedSalary - oldSalary) / oldSalary) * 100 : 0;
         const rawIncreaseOnCurrent = currentPension * (percentIncrease / 100);
 
-        let netIncrease = 0;
-        if (state.calcMode === 'diff') {
-          netIncrease = tableDiff;
-        } else {
-          netIncrease = Math.max(0, rawIncreaseOnCurrent);
-        }
+        // الزيادة = الأقل بين النسبة من المعاش وفرق المرتبين
+        const netIncrease = Math.max(0, Math.min(rawIncreaseOnCurrent, tableDiff));
 
         const newPension = currentPension + netIncrease;
 
@@ -1118,16 +1054,10 @@
           btn.classList.toggle('active', Number(btn.dataset.val) === res.currentPension);
         });
 
-        // Step 4 radio cards
-        const isDiff = state.calcMode === 'diff';
-        els.methodCardA.classList.toggle('selected', isDiff);
-        els.methodCardB.classList.toggle('selected', !isDiff);
-        document.querySelector(`input[name="calcMode"][value="${state.calcMode}"]`).checked = true;
-
         // Result Card
         els.resNewPension.textContent = `${formatNum(res.newPension)} د.ل`;
         els.resNetIncrease.textContent = `+${formatNum(res.netIncrease)} د.ل`;
-        els.resPercent.textContent = `${formatNum(Math.max(0, res.percentIncrease))}%`;
+        els.resPercent.textContent = `${formatNum(res.currentPension > 0 ? res.netIncrease / res.currentPension * 100 : 0)}%`;
 
         els.bkGrade.textContent = `الدرجة ${g.name} — ${getShortIncrementLabel(state.increment)}`;
         els.bkUnified.textContent = `${formatNum(res.unifiedSalary)} د.ل`;
@@ -1137,18 +1067,8 @@
         els.bkFinal.textContent = `${formatNum(res.newPension)} د.ل`;
 
         // Friendly explanatory note
-        if (isDiff) {
-          if (res.currentPension > res.oldSalary && res.oldSalary > 0 && res.rawIncreaseOnCurrent > res.tableDiff) {
-            els.friendlyNote.textContent =
-              `توضيح: نسبة الزيادة (${formatNum(res.percentIncrease)}%) تعطي ${formatNum(res.rawIncreaseOnCurrent)} د.ل على معاشك الحالي، وبخصم ما يعادل فرق الرفع السابق يتبقى ${formatNum(res.tableDiff)} د.ل تُضاف على معاشك الحالي (${formatNum(res.currentPension)} د.ل).`;
-          } else {
-            els.friendlyNote.textContent =
-              `توضيح: تُضاف قيمة فرق الجدول (${formatNum(res.tableDiff)} د.ل) مباشرة على معاشك الحالي (${formatNum(res.currentPension)} د.ل).`;
-          }
-        } else {
-          els.friendlyNote.textContent =
-            `توضيح: تم احتساب نسبة الزيادة (${formatNum(Math.max(0, res.percentIncrease))}%) مباشرة على معاشك الحالي (${formatNum(res.currentPension)} د.ل) لتعطي زيادة قدرها ${formatNum(res.netIncrease)} د.ل.`;
-        }
+        els.friendlyNote.textContent =
+          `توضيح: بالنسبة تكون الزيادة ${formatNum(Math.max(0, res.rawIncreaseOnCurrent))} د.ل، وبفرق المرتبين ${formatNum(res.tableDiff)} د.ل. تُحتسب لك القيمة الأقل: ${formatNum(res.netIncrease)} د.ل.`;
 
         saveState();
       }
@@ -1178,11 +1098,13 @@
 
         els.gradeSelect.addEventListener('change', () => {
           state.grade = Number(els.gradeSelect.value);
+          setOldSalary();
           updateAll();
         });
 
         els.incSelect.addEventListener('change', () => {
           state.increment = Number(els.incSelect.value);
+          setOldSalary();
           updateAll();
         });
 
@@ -1205,13 +1127,6 @@
           updateAll();
         });
 
-        document.querySelectorAll('input[name="calcMode"]').forEach(radio => {
-          radio.addEventListener('change', () => {
-            state.calcMode = radio.value;
-            updateAll();
-          });
-        });
-
         els.btnCalcScroll.addEventListener('click', () => {
           updateAll();
           els.resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1229,7 +1144,7 @@
             `• المرتب في الجدول الموحد (قرار 540): ${formatNum(res.unifiedSalary)} د.ل`,
             `• المرتب الأساسي القديم: ${formatNum(res.oldSalary)} د.ل`,
             `• المعاش الحالي: ${formatNum(res.currentPension)} د.ل`,
-            `• نسبة الزيادة: ${formatNum(Math.max(0, res.percentIncrease))}%`,
+            `• نسبة الزيادة: ${formatNum(res.currentPension > 0 ? res.netIncrease / res.currentPension * 100 : 0)}%`,
             `• قيمة الزيادة الشهرية: +${formatNum(res.netIncrease)} د.ل`,
             `✅ *المعاش المتوقع بعد الزيادة: ${formatNum(res.newPension)} د.ل*`,
             '━━━━━━━━━━━━━━━━',
@@ -1250,7 +1165,7 @@
       loadState();
       buildSelects();
       els.currentPensionInput.value = state.currentPension;
-      els.oldSalaryInput.value = state.oldSalary;
+      setOldSalary();
       bindEvents();
       updateAll();
     })();
